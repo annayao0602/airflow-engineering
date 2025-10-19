@@ -1,5 +1,7 @@
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
+from airflow.models import Variable
+
 
 @dag(
   'branching-dag',
@@ -13,7 +15,9 @@ def branching_example():
 
   @task
   def upstream():
-    return 1
+    variable_value = Variable.get("number", default_var="0")
+    decision_input = float(variable_value)
+    return decision_input
 
   @task.branch
   def choose_branch(decision_input: float):
